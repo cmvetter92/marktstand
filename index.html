@@ -170,6 +170,7 @@ input.num-in.bad{border-color:var(--danger);background:#fdf0ee;outline-color:var
 .hfacts{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.45}.hfacts li{padding:4px 0}.hfacts b{margin-right:6px}
 #app{padding-bottom:80px}
 .step{scroll-margin-top:150px}
+ul.tips{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.45}ul.tips li{margin:3px 0}
 .pen{font-size:12px;color:var(--muted);margin-left:4px;display:inline-block}
 .subhead{font-weight:700;font-size:14px;padding:6px 0 4px}
 .stepper{display:flex;align-items:center;gap:6px}
@@ -239,12 +240,22 @@ const AUFBAU_SCHRITTE = [
 
 // Feierabend: drei Haken (gespeichert unter doc.fa, ältere Tage nutzten doc.nacht)
 const FEIERABEND = [
-  "Hütte geputzt (Putzplan) und mit Kabelbindern verschlossen",
+  "Hütte geputzt (Putzplan), möglichst viel Equipment zum Spülen mit, Hütte mit Kabelbindern zu",
   "Ware versorgt, Brot, Geschirr und leere Kisten ins Auto",
   "SumUp-Terminal an den Lead, Bargeld und Zettel in den Umschlag (Plankgasse)"
 ];
 const DEFAULT_EXTRAS = ["Feuerlöscher","GN 1/2","Deckel GN 1/2","GN 1/6","Squeeze-Flasche","Servietten","Essensschalen","Soßenbehälter","Küchentücher","Mülltüten","Blaue Rolle"];
 const COLD_LIMIT = 7;
+// Tipps „Während der Schicht“: allgemein + je Hütte, pflegbar unter Einstellungen (config.tips)
+const DEFAULT_TIPS={
+  all:["Wir sind cashless: bezahlt wird am SumUp-Terminal. Bar nur im Notfall und passend, Wechselgeld gibt es nicht. Jede Barzahlung auf den Zettel.",
+       "Letzte Stunde: Behälter nicht mehr ganz auffüllen. Was leer ist, kann abends zum Spülen mit in die Küche.",
+       "Bleiben volle Soßenflaschen am Stand: abwischen und mit Alu- oder Frischhaltefolie abdecken."],
+  mm:["Wärmebehälter: Beutel mit Fleisch oder Pilzen nur bis Stufe 4 im Wasser erwärmen. Auf Vollgas schmilzt der Beutel."],
+  og:[]
+};
+function patchConfig(p){ return writeDoc("config/main",p); }
+function tipsFor(scope){ const t=S.config.tips; return t&&Array.isArray(t[scope])?t[scope]:DEFAULT_TIPS[scope]||[]; }
 function coldRule(hut,low){
   const cold=low!=null&&low<=COLD_LIMIT;
   const warm=hut==="mm"?"Kühlware in die Kühltruhe hinter dem Apple-Crumble-Stand.":"Kühlware in den Kühlschrank, was nicht reinpasst, mit in die Küche.";
@@ -253,7 +264,7 @@ function coldRule(hut,low){
   return "Zu warm für die Hütte: "+warm;
 }
 // Extras: Einträge "gear:<key>" verweisen auf den Equipment-Katalog, alles andere ist freier Verbrauchsartikel
-function coldShort(hut,low){ if(low==null) return "Kühlregel siehe oben"; if(low<=COLD_LIMIT) return "Bleibt in der Hütte"; return hut==="mm"?"In die Kühltruhe hinter Apple Crumble":"In den Kühlschrank, Rest in die Küche"; }
+function coldShort(hut,low){ if(low==null) return "Kühlregel siehe Schritt 2"; if(low<=COLD_LIMIT) return "Bleibt in der Hütte"; return hut==="mm"?"In die Kühltruhe hinter Apple Crumble":"In den Kühlschrank, Rest in die Küche"; }
 function extrasRaw(){ const e=S.config.extras; return Array.isArray(e)?e:DEFAULT_EXTRAS; }
 function exName(id){ return String(id).startsWith("gear:")?gearName(String(id).slice(5)):String(id); }
 function extrasList(){ return extrasRaw().map(id=>({id,name:exName(id),key:ekey(String(id))})); }
@@ -299,7 +310,8 @@ const PUTZPLAN = [
   "Theke und Scheiben mit Glasreiniger putzen",
   "Boden fegen und wischen",
   "Müll raus, neue Mülltüte einlegen",
-  "Lappen und Schwämme ausgespült oder in die Wäsche"
+  "Lappen und Schwämme ausgespült oder in die Wäsche",
+  "Volle Soßenflaschen, die am Stand bleiben: abwischen und mit Alu- oder Frischhaltefolie abdecken"
 ];
 const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
 
@@ -572,15 +584,18 @@ function renderHut(hut){
 
   // Aufbau: nur Info, kein Haken
   frag.append(h("div",{class:"card infocard"},infoBox("aufbau","So wird aufgebaut · Stadtgarten öffnet "+T.open,AUFBAU_SCHRITTE)));
-  frag.append(h("div",{class:"callout"},
-    h("b",{},"Wir sind cashless"),
-    h("div",{},"Bezahlt wird am SumUp-Terminal, mit Karte oder Handy. Die Barkasse ist nur für den Notfall und nur, wenn jemand passend zahlt. Wechselgeld gibt es nicht."),
-    h("div",{style:"margin-top:4px"},"Jede Barzahlung auf dem Zettel notieren.")));
+  const tips=[...tipsFor("all"),...tipsFor(hut)];
+  if(tips.length) frag.append(h("div",{class:"callout"},h("b",{},"Während der Schicht"),h("ul",{class:"tips"},tips.map(t=>h("li",{},t)))));
 
   // 2 Schließen & Bestand: das Wichtigste des Tages
   frag.append(step(1,"Schließen & Bestand zählen","21:30 Klappe zu · Pflicht",st.bestDone,activeIdx===1,()=>{
     const items=itemsFor(hut);
-    const out=[infoBox("schliessen","Stand schließen und putzen",["21:30 Klappe zu, Grill und Geräte aus",...PUTZPLAN])];
+    const w=S.weather[date]; const low=w&&w.low!=null?Number(w.low):null;
+    const out=[];
+    const nowHM=new Date().toTimeString().slice(0,5);
+    if(date===todayStr()&&nowHM>="20:30"&&nowHM<"21:30") out.push(h("div",{class:"note",style:"margin:0 0 10px"},"Letzte Stunde: Behälter nicht mehr ganz auffüllen, damit möglichst viel zum Spülen mit kann."));
+    out.push(h("div",{class:"weather",style:"margin-bottom:10px"},h("span",{class:"wnum"},low!=null?`${fmt(low)} °C`:"? °C"),h("span",{},h("b",{},low!=null?"Heute Nacht. ":"Nachttemperatur fehlt. "),coldRule(hut,low))));
+    out.push(infoBox("schliessen","Stand schließen und putzen",["21:30 Klappe zu, Grill und Geräte aus",...PUTZPLAN]));
     const list=h("div",{class:"list",style:"margin-top:8px"});
     list.append(h("div",{class:"subhead"},"Was ist noch da?",h("span",{class:"hint",style:"font-weight:400"}," · Pflicht")));
     list.append(h("div",{class:"hint",style:"margin:0 0 6px"},"Alles steht auf 0. Nur ändern, was übrig ist. Nur volle Packungen zählen, das Brot mitzählen."));
@@ -625,7 +640,6 @@ function renderHut(hut){
     const lead=leadOf(date);
     const ok=st.bestDone&&st.nightDone;
     return [
-      h("div",{class:"weather",style:"margin-bottom:10px"},h("span",{class:"wnum"},low!=null?`${fmt(low)} °C`:"? °C"),h("span",{},h("b",{},low!=null?"Heute Nacht. ":"Nachttemperatur fehlt. "),coldRule(hut,low))),
       list,
       h("div",{class:"kasse",style:"margin:10px 0"},lead?[h("b",{},lead.name)," ist heute Lead"+(lead.hut!==hut?` (steht bei ${HUTS[lead.hut].short})`:"")+": nimmt die SumUp-Terminals mit und fährt die Ware zurück."]
         :[h("b",{style:"color:var(--warn)"},"Heute ist kein Lead in der Schicht. "),"Bitte klären, wer fährt und die Terminals mitnimmt."]),
@@ -826,12 +840,20 @@ function renderSub(){
     frag.append(subHead("Einstellungen "+HUTS[s.hut].short,"Gilt nur für die "+HUTS[s.hut].name+"."));
     frag.append(section("hp-"+s.hut,"Ware & Soll-Mengen",null,()=>renderHutProducts(s.hut),false));
     frag.append(section("he-"+s.hut,"Equipment-Set",null,()=>renderEquipment(s.hut),false));
+    frag.append(section("tips-"+s.hut,"Tipps während der Schicht",h("span",{class:"hint"},String(tipsFor(s.hut).length)),()=>[
+      h("div",{class:"hint"},"Nur für "+HUTS[s.hut].short+". Ein Tipp pro Zeile. Erscheint im Kasten „Während der Schicht“ und in der Hilfe."),
+      h("textarea",{class:"txt",rows:"5",style:"display:block;width:100%;margin-top:6px;resize:vertical",value:tipsFor(s.hut).join("\n"),onchange:e=>patchConfig({tips:{[s.hut]:e.target.value.split("\n").map(x=>x.trim()).filter(Boolean)}})})
+    ],false));
   } else if(s.type==="lager"){
     frag.append(subHead("Einstellungen Lager","Gilt für beide Hütten."));
     frag.append(section("lp","Produkte: Einheit & Lieferant",null,renderLagerProducts,false));
   } else {
     frag.append(subHead("Allgemeine Einstellungen"));
     frag.append(section("team","Team & Telefonnummern",null,renderTeamEdit,false));
+    frag.append(section("tips-all","Tipps für beide Hütten",h("span",{class:"hint"},String(tipsFor("all").length)),()=>[
+      h("div",{class:"hint"},"Ein Tipp pro Zeile. Erscheint im Kasten „Während der Schicht“ und in der Hilfe."),
+      h("textarea",{class:"txt",rows:"6",style:"display:block;width:100%;margin-top:6px;resize:vertical",value:tipsFor("all").join("\n"),onchange:e=>patchConfig({tips:{["all"]:e.target.value.split("\n").map(x=>x.trim()).filter(Boolean)}})})
+    ],false));
     frag.append(section("leads","Leads",h("span",{class:"hint"},leadsList().join(", ")),()=>{
       const names=[...new Set([...leadsList(),...Object.keys((S.team&&S.team.people)||{}),...Object.values(S.shifts).flatMap(d=>[...(d.og||[]),...(d.mm||[])].filter(p=>!p.open).map(p=>p.name))])].sort((a,b)=>a.localeCompare(b,"de"));
       return [h("div",{class:"hint"},"Wer hier markiert ist, ist automatisch Lead, sobald er oder sie in der Schicht steht. Lead heißt: darf das Auto fahren und ist für die Fahrten verantwortlich. Pro Tag sollte mindestens ein Lead eingeteilt sein."),
@@ -1055,10 +1077,10 @@ function openHelp(){
         link(i)))),
       h("div",{class:"hsub"},"Lager"),
       h("div",{class:"hcard"},h("span",{class:"hbody"},h("b",{},"Tiefkühler → Kühlung umräumen?"),h("span",{},"Immer in der App umbuchen, sonst rechnet die Packliste falsch.")),link("lager")),
+      (()=>{ const hut=ui.tab==="lager"?null:ui.tab; const t=[...tipsFor("all"),...(hut?tipsFor(hut):[])]; return t.length?[h("div",{class:"hsub"},"Während der Schicht"+(hut?" ("+HUTS[hut].short+")":"")),h("ul",{class:"hfacts tips"},t.map(x=>h("li",{},x)))]:null; })(),
       h("div",{class:"hsub"},"Gut zu wissen"),
       h("ul",{class:"hfacts"},
         h("li",{},h("b",{},"Lead"),"fährt das Auto und nimmt die SumUp-Terminals mit."),
-        h("li",{},h("b",{},"Cashless"),"bar nur im Notfall und passend, auf den Zettel."),
         h("li",{},h("b",{},"Kein Netz?"),"Einfach weiter eintragen, es wird später gespeichert."))));
   ov.addEventListener("click",e=>{ if(e.target===ov) closeHelp(); });
   document.body.append(ov); document.body.style.overflow="hidden";
