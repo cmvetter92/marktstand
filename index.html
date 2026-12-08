@@ -21,6 +21,9 @@
   --accent:#2f6b4f; --accent-soft:#e3efe8; --warn:#a3620a; --warn-soft:#fbf0dc;
   --danger:#a33a2a; --radius:14px;
 }
+html.t-og{--bg:#eef4f0;--accent:#2f6b4f;--accent-soft:#e3efe8}
+html.t-mm{--bg:#f7efe9;--accent:#a4482a;--accent-soft:#f6e2d8}
+html.t-lager{--bg:#ecf1f7;--accent:#2d5b8a;--accent-soft:#dde8f4}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -117,7 +120,8 @@ input.num-in.bad{border-color:var(--danger);background:#fdf0ee;outline-color:var
 .sbtn[disabled]{opacity:.35}
 .sval{min-width:30px;text-align:center;font-weight:700;font-size:18px}
 .stepper.on .sval{color:var(--muted)}
-.stepper.unset .sval{color:#b0b0b0}
+.stepper.zero .sval{color:#9a9a9a}
+.infocard{padding:2px 14px}
 .check.on .lbl .warn{display:inline-block;text-decoration:none}
 .phone{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:14px}
 .phone a{color:inherit;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -150,7 +154,7 @@ input.num-in.bad{border-color:var(--danger);background:#fdf0ee;outline-color:var
 .tbox{margin:8px 0 4px;border-top:1px solid var(--line);padding-top:6px}.trow{display:flex;gap:10px;padding:3px 0;font-size:14px}.trow b{flex:none;min-width:70px;font-variant-numeric:tabular-nums}
 .tcompact{font-size:13px;color:var(--muted);margin:2px 0 4px}
 .leadline{font-size:14px;margin:2px 0 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.leadline .tag{margin:0}.leadline.none{color:var(--warn)}
-#helpfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:#2f6b4f;color:#fff;font-size:24px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:40}
+#helpfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;font-size:24px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:40}
 #helpov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .helpsheet{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom))}
 .helphead{display:flex;align-items:center;gap:10px;position:sticky;top:-16px;background:var(--card);padding:4px 0 8px}.helphead h2{margin:0;flex:1;font-size:20px}
@@ -159,10 +163,10 @@ input.num-in.bad{border-color:var(--danger);background:#fdf0ee;outline-color:var
 .hsub{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 6px}
 .hsteps{list-style:none;margin:0;padding:0}.hsteps li,.hcard{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.hsteps li:first-child{border-top:0}
 .hcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.hn{flex:none;width:28px;height:28px;border-radius:50%;background:#2f6b4f;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.hn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
 .hsteps li.key{background:#fdf6e3;border-radius:10px;padding:10px 8px;border-top:0;margin:4px -8px}.hsteps li.key .hn{background:#b7791f}
 .hbody{flex:1;min-width:0;font-size:14px;line-height:1.4}.hbody b{font-size:16px}.hbody small{color:var(--muted);font-size:13px}.hbody>span{display:block;color:var(--ink)}
-.hgo{flex:none;font-size:14px;font-weight:700;color:#2f6b4f;padding:6px 2px}
+.hgo{flex:none;font-size:14px;font-weight:700;color:var(--accent);padding:6px 2px}
 .hfacts{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.45}.hfacts li{padding:4px 0}.hfacts b{margin-right:6px}
 #app{padding-bottom:80px}
 .step{scroll-margin-top:150px}
@@ -224,11 +228,6 @@ const SUPPLIERS = {
   baecker:{ name:"Bäcker", orderBtn:"Als bestellt markieren", open:"bestellt", recvBtn:"Lieferung bestätigen" },
   kueche:{ name:"Küche", orderBtn:"Nachkochen beauftragen", open:"in Produktion", recvBtn:"Fertig, eingelagert" }
 };
-const AUFBAU = [
-  "Alles abgeladen und Ware eingeräumt",
-  "Equipment an seinem Platz, Soßen in den Squeeze-Flaschen",
-  "Grillplatte und Kartenterminal bereit"
-];
 const AUFBAU_SCHRITTE = [
   "Ware abladen und gekühlt einräumen",
   "Licht an, Theke und Hütte herrichten",
@@ -238,16 +237,11 @@ const AUFBAU_SCHRITTE = [
   "Eine Probeportion machen und ausstellen"
 ];
 
-const SCHLIESSEN = [
-  "Hütte geschlossen, Grill und Geräte aus",
-  "Putzplan erledigt"
-];
-const NACHT = [
-  "Ware über Nacht versorgt (siehe oben)",
-  "Brot ins Auto, auch wenn es kalt genug ist",
-  "SumUp-Terminal an den Lead, Bargeld und Zettel in den Umschlag (Plankgasse)",
-  "Graue Geschirrbox und leere Kisten mit in die Küche",
-  "Hütte zum Schluss mit Kabelbindern verschlossen"
+// Feierabend: drei Haken (gespeichert unter doc.fa, ältere Tage nutzten doc.nacht)
+const FEIERABEND = [
+  "Hütte geputzt (Putzplan) und mit Kabelbindern verschlossen",
+  "Ware versorgt, Brot, Geschirr und leere Kisten ins Auto",
+  "SumUp-Terminal an den Lead, Bargeld und Zettel in den Umschlag (Plankgasse)"
 ];
 const DEFAULT_EXTRAS = ["Feuerlöscher","GN 1/2","Deckel GN 1/2","GN 1/6","Squeeze-Flasche","Servietten","Essensschalen","Soßenbehälter","Küchentücher","Mülltüten","Blaue Rolle"];
 const COLD_LIMIT = 7;
@@ -259,7 +253,7 @@ function coldRule(hut,low){
   return "Zu warm für die Hütte: "+warm;
 }
 // Extras: Einträge "gear:<key>" verweisen auf den Equipment-Katalog, alles andere ist freier Verbrauchsartikel
-function coldShort(hut,low){ if(low==null) return "Kühlregel siehe Schritt 4"; if(low<=COLD_LIMIT) return "Bleibt in der Hütte"; return hut==="mm"?"In die Kühltruhe hinter Apple Crumble":"In den Kühlschrank, Rest in die Küche"; }
+function coldShort(hut,low){ if(low==null) return "Kühlregel siehe oben"; if(low<=COLD_LIMIT) return "Bleibt in der Hütte"; return hut==="mm"?"In die Kühltruhe hinter Apple Crumble":"In den Kühlschrank, Rest in die Küche"; }
 function extrasRaw(){ const e=S.config.extras; return Array.isArray(e)?e:DEFAULT_EXTRAS; }
 function exName(id){ return String(id).startsWith("gear:")?gearName(String(id).slice(5)):String(id); }
 function extrasList(){ return extrasRaw().map(id=>({id,name:exName(id),key:ekey(String(id))})); }
@@ -419,14 +413,12 @@ function stepState(hut,date){
   const doc=dayDoc(hut,date); const pl=packList(hut,date);
   const ex=extrasFrom(hut,date);
   const packDone=pl.lines.every(l=>isPacked(hut,date,l.item.key))&&!!doc.equip&&!!doc.terminal&&ex.every(e=>doc.packExtra&&doc.packExtra[e.key]);
-  const aufDone=AUFBAU.every((_,i)=>doc.aufbau&&doc.aufbau["c"+i]);
-  const closeDone=SCHLIESSEN.every((_,i)=>doc.schliessen&&doc.schliessen["c"+i]);
-  const nightDone=NACHT.every((_,i)=>doc.nacht&&doc.nacht["c"+i]);
+  const nightDone=FEIERABEND.every((_,i)=>doc.fa&&doc.fa["c"+i]);
   const items=itemsFor(hut); const filled=items.filter(i=>doc.bestand&&doc.bestand[i.key]!=null).length;
   const odd=items.filter(i=>implausible(i,hut,doc));
-  const bestDone=items.length>0&&filled===items.length&&odd.length===0&&!!doc.bestandDone;
+  const bestDone=items.length>0&&odd.length===0&&!!doc.bestandDone;
   const closed=!!doc.closed;
-  return {doc,pl,packDone,aufDone,closeDone,nightDone,bestDone,filled,total:items.length,closed,odd};
+  return {doc,pl,packDone,nightDone,bestDone,filled,total:items.length,closed,odd};
 }
 
 /* ---------- Schreiben ---------- */
@@ -462,6 +454,8 @@ function render(){
   sub.append((isToday?"Heute · ":"")+(isWeekend(ui.date)?"Wochenende":"Wochentag"));
   if(!isToday) sub.append(h("button",{onclick:()=>{ui.date=todayStr();render();}},"Zu heute"));
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===ui.tab));
+  const th=ui.tab==="lager"?"lager":(ui.tab==="mm"?"mm":"og"); document.documentElement.className="t-"+th;
+  const mc=document.querySelector('meta[name="theme-color"]'); if(mc) mc.setAttribute("content",{og:"#2f6b4f",mm:"#a4482a",lager:"#2d5b8a"}[th]);
   document.querySelector(".datebar").style.display=ui.sub||ui.plan?"none":"flex";
   const app=document.getElementById("app"); const y=window.scrollY; app.textContent="";
   if(!db&&S.ready) app.append(h("div",{class:"banner bad"},S.noTeam?"Bitte die App einmal über den Team-Link aus der WhatsApp-Gruppe öffnen. Danach merkt sich das Handy den Zugang.":"Keine Verbindung zur Datenbank. Bitte Internet prüfen und neu laden."));
@@ -504,8 +498,11 @@ function infoBox(id,title,items){
 function renderHut(hut){
   const date=ui.date; const st=stepState(hut,date); const doc=st.doc;
   const frag=document.createDocumentFragment();
-  const order=[st.packDone,st.aufDone,st.closeDone,st.bestDone,st.closed];
-  const activeIdx=st.closed?-1:order.findIndex(x=>!x);
+  const order=[st.packDone,st.bestDone,st.closed];
+  // aktiver Schritt: nach dem Zählen Feierabend; ab Öffnung (oder wenn gepackt) das Zählen; sonst Packen
+  const nowHM=new Date().toTimeString().slice(0,5);
+  const afterOpen=date<todayStr()||(date===todayStr()&&nowHM>=dayTimes(date).open);
+  const activeIdx=st.closed?-1:(st.bestDone?2:((st.packDone||afterOpen)?1:0));
   // nächsten Schritt ins Bild holen, sobald einer fertig wird
   const ak=hut+":"+date; if(ui.lastActive[ak]!==undefined&&ui.lastActive[ak]!==activeIdx&&activeIdx>=0) ui.scrollTo="step-"+activeIdx; ui.lastActive[ak]=activeIdx;
 
@@ -573,51 +570,33 @@ function renderHut(hut){
     return out;
   },`${st.pl.lines.length} Positionen, Equipment und Kasse dabei`));
 
-  // 2 Aufbau
-  frag.append(step(1,"Aufbau am Markt","Stadtgarten öffnet um "+T.open,st.aufDone,activeIdx===1,()=>[
-    h("div",{class:"list"},AUFBAU.map((t,i)=>{const on=!!(doc.aufbau&&doc.aufbau["c"+i]); return checkRow(on,t,()=>patchDay(hut,date,{aufbau:{["c"+i]:!on}}));})),
-    infoBox("aufbau","So wird aufgebaut",AUFBAU_SCHRITTE)
-  ],"Hütte steht, gute Schicht!"));
-
+  // Aufbau: nur Info, kein Haken
+  frag.append(h("div",{class:"card infocard"},infoBox("aufbau","So wird aufgebaut · Stadtgarten öffnet "+T.open,AUFBAU_SCHRITTE)));
   frag.append(h("div",{class:"callout"},
     h("b",{},"Wir sind cashless"),
     h("div",{},"Bezahlt wird am SumUp-Terminal, mit Karte oder Handy. Die Barkasse ist nur für den Notfall und nur, wenn jemand passend zahlt. Wechselgeld gibt es nicht."),
     h("div",{style:"margin-top:4px"},"Jede Barzahlung auf dem Zettel notieren.")));
 
-  // 3 Schließen & Putzen
-  frag.append(step(2,"Schließen & putzen","21:30 Klappe zu",st.closeDone,activeIdx===2,()=>{
-    const list=h("div",{class:"list"});
-    SCHLIESSEN.forEach((t,i)=>{
-      const on=!!(doc.schliessen&&doc.schliessen["c"+i]);
-      list.append(checkRow(on,t,()=>patchDay(hut,date,{schliessen:{["c"+i]:!on}})));
-      if(i===1) list.append(infoBox("putz","Putzplan anzeigen",PUTZPLAN));
-    });
-    return list;
-  },"Hütte zu und sauber"));
-
-  // 4 Für morgen erfassen: alles, was am Handy eingetragen wird und die Packliste von morgen bestimmt
-  frag.append(step(3,"Bestand & Bedarf für morgen","Was bleibt da, was fehlt morgen",st.bestDone,activeIdx===3,()=>{
+  // 2 Schließen & Bestand: das Wichtigste des Tages
+  frag.append(step(1,"Schließen & Bestand zählen","21:30 Klappe zu · Pflicht",st.bestDone,activeIdx===1,()=>{
     const items=itemsFor(hut);
-    const out=[];
-    const w=S.weather[date]; const low=w&&w.low!=null?Number(w.low):null;
-    out.push(h("div",{class:"weather",style:"margin-bottom:10px"},h("span",{class:"wnum"},low!=null?`${fmt(low)} °C`:"? °C"),h("span",{},h("b",{},low!=null?"Heute Nacht. ":"Nachttemperatur fehlt. "),coldRule(hut,low))));
-    const list=h("div",{class:"list"});
-    list.append(h("div",{class:"subhead"},"Lebensmittel in der Hütte",h("span",{class:"hint",style:"font-weight:400"},` · ${st.filled} von ${st.total} · Pflicht`)));
-    list.append(h("div",{class:"hint",style:"margin:0 0 6px"},"Alles zählen, was übrig ist, auch das Brot. Nur volle Packungen, Angebrochenes zählt nicht."));
+    const out=[infoBox("schliessen","Stand schließen und putzen",["21:30 Klappe zu, Grill und Geräte aus",...PUTZPLAN])];
+    const list=h("div",{class:"list",style:"margin-top:8px"});
+    list.append(h("div",{class:"subhead"},"Was ist noch da?",h("span",{class:"hint",style:"font-weight:400"}," · Pflicht")));
+    list.append(h("div",{class:"hint",style:"margin:0 0 6px"},"Alles steht auf 0. Nur ändern, was übrig ist. Nur volle Packungen zählen, das Brot mitzählen."));
     for(const it of items){
-      const v=doc.bestand?doc.bestand[it.key]:null;
-      // Plus/Minus wie beim Packen. Noch nicht gezählt = „–“; erster Tipp auf − setzt 0, auf + setzt 1.
-      const has=v!=null&&v!=="";
+      const raw=doc.bestand?doc.bestand[it.key]:null;
+      const v=raw!=null&&raw!==""?Number(raw):0;
       const setB=n=>patchDay(hut,date,{bestand:{[it.key]:Math.max(0,Math.round(n*10)/10)}});
       list.append(h("div",{class:"pack-row",style:"padding:8px 0"},
         h("span",{class:"lbl",style:"flex:1;min-width:0"},it.name,h("span",{class:"sub quiet"},`${it.unit} · Soll morgen ${fmt(sollOf(it,hut,addDays(date,1)))}`),it.supplier==="baecker"?h("span",{class:"sub quiet"},"Mitzählen, kommt danach immer ins Auto"):null),
-        h("div",{class:"stepper"+(has?"":" unset")},
-          h("button",{class:"sbtn","aria-label":it.name+" weniger",disabled:has&&Number(v)<=0?"":null,onclick:()=>setB(has?Number(v)-1:0)},"−"),
-          h("span",{class:"sval"},has?fmt(Number(v)):"–"),
-          h("button",{class:"sbtn","aria-label":it.name+" mehr",onclick:()=>setB(has?Number(v)+1:1)},"+"))));
+        h("div",{class:"stepper"+(v>0?"":" zero")},
+          h("button",{class:"sbtn","aria-label":it.name+" weniger",disabled:v<=0?"":null,onclick:()=>setB(v-1)},"−"),
+          h("span",{class:"sval"},fmt(v)),
+          h("button",{class:"sbtn","aria-label":it.name+" mehr",onclick:()=>setB(v+1)},"+"))));
       if(implausible(it,hut,doc)) list.append(h("div",{class:"oddmsg"},
-        `${fmt(v)} ${it.unit} ist ungewöhnlich viel. Tippfehler?`,
-        h("button",{class:"link",onclick:()=>patchDay(hut,date,{bestandOk:{[it.key]:v}})},"Stimmt so")));
+        `${fmt(raw)} ${it.unit} ist ungewöhnlich viel. Tippfehler?`,
+        h("button",{class:"link",onclick:()=>patchDay(hut,date,{bestandOk:{[it.key]:raw}})},"Stimmt so")));
     }
     out.push(list);
     // Extras für morgen
@@ -631,24 +610,26 @@ function renderHut(hut){
     // Notiz
     out.push(h("div",{class:"subhead",style:"margin-top:18px"},"Notiz für die nächste Schicht",h("span",{class:"hint",style:"font-weight:400"}," · optional")));
     out.push(h("textarea",{class:"txt",rows:"2",placeholder:"z. B. Gasflasche fast leer",style:"margin-top:4px;resize:vertical;display:block;width:100%",value:doc.nextNote||"",onchange:e=>patchDay(hut,date,{nextNote:e.target.value.trim()})}));
-    const ready=st.filled===st.total&&st.odd.length===0;
-    if(!ready) out.push(h("div",{class:"note",style:"margin-top:10px"},st.filled<st.total?`Noch ${st.total-st.filled} Lebensmittel eintragen.`:"Erst die ungewöhnlichen Werte prüfen."));
-    out.push(h("button",{class:"btn",disabled:!ready,onclick:()=>patchDay(hut,date,{bestandDone:true})},"Fertig, weiter zum Feierabend"));
+    const ready=st.odd.length===0;
+    if(!ready) out.push(h("div",{class:"note",style:"margin-top:10px"},"Erst die ungewöhnlichen Werte prüfen."));
+    // Fertig: alles nicht Angefasste wird als 0 gespeichert
+    out.push(h("button",{class:"btn",disabled:!ready,onclick:()=>{ const b={}; for(const it of items){ const r=doc.bestand?doc.bestand[it.key]:null; if(r==null||r==="") b[it.key]=0; } patchDay(hut,date,{bestand:b,bestandDone:true}); }},"Fertig gezählt"));
     return out;
-  },`${st.filled} von ${st.total} gezählt`+(st.doc.extras&&Object.values(st.doc.extras).some(e=>e&&e.qty>0)?", Extras bestellt":"")));
+  },"Gezählt"+(st.doc.extras&&Object.values(st.doc.extras).some(e=>e&&e.qty>0)?", Extras bestellt":"")));
 
-  // 5 Feierabend: nur noch Handgriffe vor dem Gehen
-  frag.append(step(4,"Feierabend","Ware versorgen, Hütte zu",st.closed,activeIdx===4,()=>{
+  // 3 Feierabend
+  frag.append(step(2,"Feierabend","Putzen, einpacken, Hütte zu",st.closed,activeIdx===2,()=>{
     const w=S.weather[date]; const low=w&&w.low!=null?Number(w.low):null;
     const list=h("div",{class:"list"});
-    NACHT.forEach((t,i)=>{ const on=!!(doc.nacht&&doc.nacht["c"+i]); const label=i===0?h("span",{},"Ware über Nacht versorgt",h("span",{class:"sub quiet"},coldShort(hut,low))):t; list.append(checkRow(on,label,()=>patchDay(hut,date,{nacht:{["c"+i]:!on}}))); });
+    FEIERABEND.forEach((t,i)=>{ const on=!!(doc.fa&&doc.fa["c"+i]); const label=i===1?h("span",{},t,h("span",{class:"sub quiet"},coldShort(hut,low))):t; list.append(checkRow(on,label,()=>patchDay(hut,date,{fa:{["c"+i]:!on}}))); });
     const lead=leadOf(date);
     const ok=st.bestDone&&st.nightDone;
     return [
-      h("div",{class:"kasse",style:"margin:0 0 10px"},lead?[h("b",{},lead.name)," ist heute Lead für beide Hütten"+(lead.hut!==hut?` (steht bei ${HUTS[lead.hut].short})`:"")+": nimmt die SumUp-Terminals mit und fährt die Ware zurück. Bargeld zählen Christian oder Serhat, tragen es ein und legen es in den Umschlag in der Plankgasse."]
-        :[h("b",{style:"color:var(--warn)"},"Heute ist kein Lead in der Schicht. "),"Bitte klären, wer fährt und die Terminals mitnimmt."]),
+      h("div",{class:"weather",style:"margin-bottom:10px"},h("span",{class:"wnum"},low!=null?`${fmt(low)} °C`:"? °C"),h("span",{},h("b",{},low!=null?"Heute Nacht. ":"Nachttemperatur fehlt. "),coldRule(hut,low))),
       list,
-      ok?null:h("div",{class:"note",style:"margin-top:10px"},!st.bestDone?"Erst Schritt 4 abschließen.":"Noch nicht alle Haken gesetzt."),
+      h("div",{class:"kasse",style:"margin:10px 0"},lead?[h("b",{},lead.name)," ist heute Lead"+(lead.hut!==hut?` (steht bei ${HUTS[lead.hut].short})`:"")+": nimmt die SumUp-Terminals mit und fährt die Ware zurück."]
+        :[h("b",{style:"color:var(--warn)"},"Heute ist kein Lead in der Schicht. "),"Bitte klären, wer fährt und die Terminals mitnimmt."]),
+      ok?null:h("div",{class:"note",style:"margin-top:10px"},!st.bestDone?"Erst Schritt 2 abschließen.":"Noch nicht alle Haken gesetzt."),
       h("button",{class:"btn",disabled:!ok,onclick:()=>{ Object.keys(ui.open).forEach(k=>{ if(k.startsWith(hut+":"+date+":")) delete ui.open[k]; }); window.scrollTo(0,0); patchDay(hut,date,{closed:true,closedAt:nowISO()}); }},"Tag für "+HUTS[hut].short+" beenden")
     ];
   },"Abgeschlossen"));
@@ -860,7 +841,7 @@ function renderSub(){
       const ex=extrasRaw().slice(); const save=()=>writeDoc("config/main",{extras:ex});
       let nw="";
       const gearFree=Object.entries(S.gear).filter(([k])=>!ex.includes("gear:"+k)).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),"de"));
-      return [h("div",{class:"hint"},"Gilt für beide Hütten. Erscheint abends in Schritt 4 zum Antippen. Equipment kommt aus dem Katalog, Verbrauchsartikel wie Servietten als freier Eintrag."),
+      return [h("div",{class:"hint"},"Gilt für beide Hütten. Erscheint abends in Schritt 2 zum Antippen. Equipment kommt aus dem Katalog, Verbrauchsartikel wie Servietten als freier Eintrag."),
         h("div",{class:"list"},ex.map((id,i)=>h("div",{class:"row"},h("span",{class:"lbl"},eqLabel(exName(id),String(id).startsWith("gear:")?"Equipment":"Verbrauch")),h("button",{class:"link","aria-label":"Entfernen",onclick:()=>{ex.splice(i,1);save();}},"✕")))),
         gearFree.length?[h("div",{class:"hint",style:"margin-top:10px"},"Equipment aus dem Katalog dazunehmen:"),h("div",{class:"chips"},gearFree.map(([k,g])=>h("button",{class:"chip",onclick:()=>{ex.push("gear:"+k);save();}},"+ "+g.name)))]:null,
         h("div",{class:"hint",style:"margin-top:10px"},"Verbrauchsartikel:"),
@@ -1047,17 +1028,15 @@ setTimeout(fetchWeather,4000); setInterval(fetchWeather,30*60*1000);
 /* ---------- Hilfe: schwebender ?-Knopf mit Erklärung ---------- */
 const HELP_STEPS=[
   ["Packen","Plankgasse 42","Menge mit − + prüfen, dann abhaken. Nichts da? Auf 0 und abhaken."],
-  ["Aufbau","am Stand","Drei Haken. Anleitung zum Aufklappen."],
-  ["Schließen & putzen","21:30","Klappe zu, Putzplan abhaken."],
-  ["Bestand zählen","das Wichtigste","Was übrig ist mit − +. Nur volle Packungen, Brot mitzählen. Extras für morgen antippen."],
-  ["Feierabend","","Brot, Geschirr, leere Kisten ins Auto. Hütte mit Kabelbindern zu."]
+  ["Schließen & Bestand zählen","das Wichtigste","Alles steht auf 0, nur Übriges mit + eintragen. Extras für morgen antippen, dann „Fertig gezählt“."],
+  ["Feierabend","","Putzen, Ware und Brot ins Auto, Terminal an den Lead, Hütte zu."]
 ];
 function closeHelp(){ const ov=document.getElementById("helpov"); if(ov) ov.remove(); document.body.style.overflow=""; }
 function jumpTo(target){
   closeHelp(); ui.plan=false; ui.sub=null; ui.date=todayStr();
   if(target==="lager"){ ui.tab="lager"; render(); window.scrollTo(0,0); return; }
   const hut=ui.tab==="lager"?"og":ui.tab; ui.tab=hut;
-  const st=stepState(hut,ui.date); const done=[st.packDone,st.aufDone,st.closeDone,st.bestDone,st.closed][target];
+  const st=stepState(hut,ui.date); const done=[st.packDone,st.bestDone,st.closed][target];
   ui.open[hut+":"+ui.date+":"+target]={v:true,done};
   render();
   const el=document.getElementById("step-"+target); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1069,8 +1048,8 @@ function openHelp(){
     h("div",{class:"helpsheet"},
       h("div",{class:"helphead"},h("h2",{},"So funktioniert die App"),h("button",{class:"helpx","aria-label":"Schließen",onclick:closeHelp},"✕")),
       h("div",{class:"hwhy"},h("b",{},"Warum?"),h("p",{},"Abends zählen, was übrig ist. So weiß die nächste Schicht, was sie aus dem Lager mitnehmen muss, damit es für den Tag reicht.")),
-      h("div",{class:"hsub"},"Jede Hütte, jeden Tag: 5 Schritte"),
-      h("ol",{class:"hsteps"},HELP_STEPS.map(([t,m,x],i)=>h("li",{class:i===3?"key":""},
+      h("div",{class:"hsub"},"Jede Hütte, jeden Tag: 3 Schritte"),
+      h("ol",{class:"hsteps"},HELP_STEPS.map(([t,m,x],i)=>h("li",{class:i===1?"key":""},
         h("span",{class:"hn"},String(i+1)),
         h("span",{class:"hbody"},h("b",{},t),m?h("small",{}," · "+m):null,h("span",{},x)),
         link(i)))),
